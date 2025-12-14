@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJ Human.AI - Transforming Business Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Londrina+Solid:wght@300;400&family=Roboto:wght@400;700;900&family=Poppins:wght@300;400;500;600;700;800&family=Jura:300,500&family=IBM+Plex+Mono:wght@100;200;300;400;500;600;700&family=Girassol&family=Jacquard+24&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Hammer.js for 3D Sphere Gestures -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+</head>
+<body>
+    <!-- Transparent Navbar with Logo -->
+    <nav class="navbar-transparent">
+        <div class="navbar-container">
+            <img src="images/logo.png" alt="AJ Human AI" class="navbar-logo">
+        </div>
+    </nav>
+
+    <!-- Fire Burning Logo Overlay -->
+    <canvas id="fire-overlay"></canvas>
+    
+    <!-- WebGL Shaders -->
+    <script type="x-shader/x-vertex" id="vertShader">
+        precision mediump float;
+        varying vec2 vUv;
+        attribute vec2 a_position;
+        void main() {
+            vUv = a_position;
+            gl_Position = vec4(a_position, 0.0, 1.0);
+        }
+    </script>
+    <script type="x-shader/x-fragment" id="fragShader">
+        precision mediump float;
+        varying vec2 vUv;
+        uniform vec2 u_resolution;
+        uniform float u_progress;
+        uniform float u_time;
+        uniform sampler2D u_text;
+        float rand(vec2 n) {
+            return fract(cos(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
+        }
+        float noise(vec2 n) {
+            const vec2 d = vec2(0., 1.);
+            vec2 b = floor(n), f = smoothstep(vec2(0.0), vec2(1.0), fract(n));
+            return mix(mix(rand(b), rand(b + d.yx), f.x), mix(rand(b + d.xy), rand(b + d.yy), f.x), f.y);
+        }
+        float fbm(vec2 n) {
+            float total = 0.0, amplitude = .4;
+            for (int i = 0; i < 4; i++) {
+                total += noise(n) * amplitude;
+                n += n;
+                amplitude *= 0.6;
+            }
+            return total;
+        }
+        void main() {
+            vec2 uv = vUv;
+            uv.x *= min(1., u_resolution.x / u_resolution.y);
+            uv.y *= min(1., u_resolution.y / u_resolution.x);
+            vec2 screenUv = vUv * 0.5 + 0.5;
+            screenUv.y = 1.0 - screenUv.y;
+            float t = u_progress;
+            vec4 textColor = texture2D(u_text, screenUv);
+            vec3 color = textColor.rgb;
+            float main_noise = 1. - fbm(.75 * uv + 10. - vec2(.3, .9 * t));
+            float paper_darkness = smoothstep(main_noise - .1, main_noise, t);
+            color -= vec3(.99, .95, .99) * paper_darkness;
+            vec3 fire_color = fbm(6. * uv - vec2(0., .005 * u_time)) * vec3(6., 1.4, .0);
+            float show_fire = smoothstep(.4, .9, fbm(10. * uv + 2. - vec2(0., .005 * u_time)));
+            show_fire += smoothstep(.7, .8, fbm(.5 * uv + 5. - vec2(0., .001 * u_time)));
+            float fire_border = .02 * show_fire;
+            float fire_edge = smoothstep(main_noise - fire_border, main_noise - .5 * fire_border, t);
+            fire_edge *= (1. - smoothstep(main_noise - .5 * fire_border, main_noise, t));
+            color += fire_color * fire_edge;
+            float opacity = 1. - smoothstep(main_noise - .0005, main_noise, t);
+            gl_FragColor = vec4(color, opacity);
+        }
+    </script>
+
+    <!-- Canvas for Tubes Cursor Effect -->
+    <canvas id="canvas"></canvas>
+
+    <!-- Main Hero Section with 3D Keypad -->
+    <main>
+        <section>
+            <div>
+                <h1>Transform Intelligence.<br />Build Tomorrow's Solutions.</h1>
+                <p>
+                    Sign up to discover how AJ Human AI revolutionizes business operations 
+                    with cutting-edge artificial intelligence solutions.
+                </p>
+                <form action="">
+                    <input type="email" required placeholder="business@email.com" />
+                    <button type="submit">Get Started</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3D Interactive Keypad -->
+        <div class="keypad">
+            <!-- Keyboard Hint Animation -->
+            <div class="keyboard-hint">
+                <div class="hint-keys">
+                    <span class="hint-key">A</span>
+                    <span class="hint-key">J</span>
+                    <!-- <span class="hint-key">H</span> -->
+                </div>
+                <p class="hint-text">Press A, J </p>
+            </div>
+            
+            <div class="keypad__base">
+                <img src="https://assets.codepen.io/605876/keypad-base.png?format=auto&quality=86" alt="" />
+            </div>
+            <button id="one" class="key keypad__single keypad__single--left">
+                <span class="key__mask">
+                    <span class="key__content">
+                        <span class="key__text">A</span>
+                        <img src="https://assets.codepen.io/605876/keypad-single.png?format=auto&quality=86" alt="" />
+                    </span>
+                </span>
+            </button>
+            <button id="two" class="key keypad__single">
+                <span class="key__mask">
+                    <span class="key__content">
+                        <span class="key__text">J</span>
+                        <img src="https://assets.codepen.io/605876/keypad-single.png?format=auto&quality=86" alt="" />
+                    </span>
+                </span>
+            </button>
+            <button id="three" class="key keypad__double">
+                <span class="key__mask">
+                    <span class="key__content">
+                        <span class="key__text">Human Ai</span>
+                        <img src="https://assets.codepen.io/605876/keypad-double.png?format=auto&quality=86" alt="" />
+                    </span>
+                </span>
+            </button>
+        </div>
+    </main>
+
+    <!-- Futuristic Video Section -->
+    <section class="video-section">
+        <div class="video-container">
+            <h2 class="video-section-title">Experience Our Innovation</h2>
+            
+            <div class="video-grid">
+                <!-- Video 1 -->
+                <div class="video-card">
+                    <div class="video-wrapper">
+                        <video class="video-player" loop muted playsinline>
+                            <source src="videos/video1.mp4" type="video/mp4">
+                        </video>
+                        <div class="video-overlay">
+                            <button class="video-play-btn">▶</button>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3>NokuJob Platform</h3>
+                        <p>AI-powered job matching</p>
+                    </div>
+                </div>
+
+                <!-- Video 2 -->
+                <div class="video-card">
+                    <div class="video-wrapper">
+                        <video class="video-player" loop muted playsinline>
+                            <source src="videos/video2.mp4" type="video/mp4">
+                        </video>
+                        <div class="video-overlay">
+                            <button class="video-play-btn">▶</button>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3>MedSense AI</h3>
+                        <p>Healthcare diagnostics</p>
+                    </div>
+                </div>
+
+                <!-- Video 3 -->
+                <div class="video-card">
+                    <div class="video-wrapper">
+                        <video class="video-player" loop muted playsinline>
+                            <source src="videos/video2.mp4" type="video/mp4">
+                        </video>
+                        <div class="video-overlay">
+                            <button class="video-play-btn">▶</button>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3>PulseTrack</h3>
+                        <p>Real-time analytics</p>
+                    </div>
+                </div>
+
+                <!-- Video 4 -->
+                <div class="video-card">
+                    <div class="video-wrapper">
+                        <video class="video-player" loop muted playsinline>
+                            <source src="videos/video2.mp4" type="video/mp4">
+                        </video>
+                        <div class="video-overlay">
+                            <button class="video-play-btn">▶</button>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3>AI Innovation</h3>
+                        <p>Future of technology</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating 3D Images Section -->
+    <section class="floating-images-section">
+        <img src='images/floating/image ok2.jpeg' alt='Floating Image 1'>
+        <img src='images/floating/image ok 5.jpeg' alt='Floating Image 2'>
+        <img src='images/floating/image3.jpg' alt='Floating Image 3'>
+        <img src='images/floating/image4.jpg' alt='Floating Image 4'>
+        <img src='images/floating/image5.jpg' alt='Floating Image 5'>
+        <img src='images/floating/image6.jpg' alt='Floating Image 6'>
+        <img src='images/floating/image7.jpg' alt='Floating Image 7'>
+        <img src='images/floating/image8.jpg' alt='Floating Image 8'>
+        <img src='images/floating/image ok 1.jpeg' alt='Floating Image 9'>
+        <img src='images/floating/image ok3.jpeg' alt='Floating Image 10'>
+    </section>
+
+    <!-- Products Slider Section -->
+    <section class="products-slider">
+        <div class="head">
+            <h2>Boost your professional workflow and productivity</h2>
+            <div class="controls">
+                <button id="prev" class="nav-btn" aria-label="Prev">‹</button>
+                <button id="next" class="nav-btn" aria-label="Next">›</button>
+            </div>
+        </div>
+
+        <div class="slider">
+            <div class="track" id="track">
+                <article class="project-card" active>
+                    <img class="project-card__bg" src="https://play-lh.googleusercontent.com/f8lgDjcc1yUeaRorySUVLOnUXxOSsi5yNmQa2AG116iGguFXa0im9fsUlUZq777kOUBegzT9_6i8-1dBfak_=w480-h960-rw" alt="">
+                    <div class="project-card__content">
+                        <img class="project-card__thumb" src="https://cdn-front.freepik.com/home/anon-rvmp/professionals/img-designer.webp?w=480" alt="">
+                        <div>
+                            <h3 class="project-card__title">NokuJob</h3>
+                            <p class="project-card__desc">AI-powered CV generation that creates professional resumes instantly.</p>
+                            <button class="project-card__btn">Details</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-card">
+                    <img class="project-card__bg" src="https://cdn-front.freepik.com/home/anon-rvmp/professionals/marketers.webp" alt="">
+                    <div class="project-card__content">
+                        <img class="project-card__thumb" src="https://cdn-front.freepik.com/home/anon-rvmp/professionals/img-marketer.webp?w=480" alt="">
+                        <div>
+                            <h3 class="project-card__title">MedSense AI</h3>
+                            <p class="project-card__desc">Healthcare analytics for predictive diagnostics and patient care.</p>
+                            <button class="project-card__btn">Details</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-card">
+                    <img class="project-card__bg" src="https://cdn-front.freepik.com/home/anon-rvmp/professionals/filmmakers.webp" alt="">
+                    <div class="project-card__content">
+                        <img class="project-card__thumb" src="https://cdn-front.freepik.com/home/anon-rvmp/professionals/img-film.webp?w=480" alt="">
+                        <div>
+                            <h3 class="project-card__title">PulseTrack</h3>
+                            <p class="project-card__desc">Employee tracking with real-time productivity insights.</p>
+                            <button class="project-card__btn">Details</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-card">
+                    <img class="project-card__bg" src="https://cdn-front.freepik.com/home/anon-rvmp/professionals/content-creators.webp" alt="">
+                    <div class="project-card__content">
+                        <img class="project-card__thumb" src="https://cdn-front.freepik.com/home/anon-rvmp/professionals/img-content.webp?w=480" alt="">
+                        <div>
+                            <h3 class="project-card__title">AI Analytics</h3>
+                            <p class="project-card__desc">Advanced business intelligence and data analytics.</p>
+                            <button class="project-card__btn">Details</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-card">
+                    <img class="project-card__bg" src="https://cdn-front.freepik.com/home/anon-rvmp/professionals/art-directors.webp" alt="">
+                    <div class="project-card__content">
+                        <img class="project-card__thumb" src="https://cdn-front.freepik.com/home/anon-rvmp/professionals/img-art.webp?w=480" alt="">
+                        <div>
+                            <h3 class="project-card__title">Custom AI</h3>
+                            <p class="project-card__desc">Tailored AI solutions for your business needs.</p>
+                            <button class="project-card__btn">Details</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <div class="dots" id="dots"></div>
+    </section>
+
+    
+    <!-- Perspective Zoom Scroll Effect -->
+    <main class="zoom-main">
+        <div class="zoom-container">
+            <h1 class="heading">Innovation Through<br />AI Technology</h1>
+            <div class="zoom-item" data-layer="2">
+                <img src="images/gallery/image ok 4.jpeg" alt="AI Innovation">
+            </div>
+            <div class="zoom-item" data-layer="2">
+                <img src="images/zoom/image-2.jpg" alt="Technology" />
+            </div>
+            <div class="zoom-item" data-layer="1">
+                <img src="images/zoom/image-3.jpg" alt="Robotics" />
+            </div>
+            <div class="zoom-item" data-layer="2">
+                <img src="images/zoom/image ok 4.jpeg" alt="AI Solutions" />
+            </div>
+            <div class="zoom-item" data-layer="3">
+                <img src="images/zoom/image-5.jpg" alt="Machine Learning" />
+            </div>
+            <div class="zoom-item" data-layer="1">
+                <img src="images/zoom/image-6.jpg" alt="Innovation" />
+            </div>
+            <div class="zoom-item" data-layer="3">
+                <img src="images/zoom/image-7.jpg" alt="Digital Transformation" />
+            </div>
+            <div class="zoom-item" data-layer="3">
+                <img src="images/zoom/image-8.jpg" alt="Smart Solutions" />
+            </div>
+            <div class="zoom-item" data-layer="1">
+                <img src="images/zoom/image-9.jpg" alt="Future Tech" />
+            </div>
+            <div class="zoom-item" data-layer="3">
+                <img src="images/zoom/image ok 1.jpeg" alt="AI Development" />
+            </div>
+            <div class="zoom-item" data-layer="2">
+                <img src="images/zoom/image-11.jpg" alt="Technology Solutions" />
+            </div>
+            <div class="zoom-item" data-layer="1">
+                <img src="images/zoom/image-12.jpg" alt="Innovation Hub" />
+            </div>
+        </div>
+    </main>
+    <!-- Creepy Button Section -->
+    <section class="cta-section">
+        <h2>Ready to Transform Your Business?</h2>
+        <p>Join hundreds of companies using AJ Human AI solutions</p>
+        <button class="creepy-btn" id="cta-btn">
+            <span class="creepy-btn__eyes" id="eyes">
+                <span class="creepy-btn__eye">
+                    <span class="creepy-btn__pupil" id="pupil1"></span>
+                </span>
+                <span class="creepy-btn__eye">
+                    <span class="creepy-btn__pupil" id="pupil2"></span>
+                </span>
+            </span>
+            <span class="creepy-btn__cover">Explore Solutions</span>
+        </button>
+    </section>
+
+    <!-- About Section - Professional Design -->
+    <section class="about-professional">
+        <div class="about-container">
+            <!-- Section Header -->
+            <div class="about-header">
+                <h2 class="section-title">About AJ Human AI</h2>
+                <p class="section-subtitle">Pioneering the Future of Artificial Intelligence</p>
+            </div>
+
+            <!-- Company Overview -->
+            <div class="company-overview">
+                <div class="overview-content">
+                    <h3>Our Story</h3>
+                    <p>Founded with a vision to revolutionize industries through cutting-edge AI technology, AJ Human AI Private Limited is at the forefront of innovation. Based in Kochi's thriving tech hub, we develop intelligent solutions that empower businesses and transform lives.</p>
+                    <p>Our expertise spans AI-powered platforms, healthcare robotics, and enterprise automation, serving clients globally with state-of-the-art technology and unwavering commitment to excellence.</p>
+                </div>
+            </div>
+
+            <!-- Leadership Team -->
+            <div class="leadership-section">
+                <h3 class="subsection-title">Meet Our Leadership</h3>
+                <div class="team-grid">
+                    <div class="team-card">
+                        <div class="team-image">
+                            <img src="images/about/jibinjohn.jpeg" alt="Jibin John - Founder">
+                        </div>
+                        <div class="team-info">
+                            <h4>Jibin John</h4>
+                            <p class="team-role">Founder & CEO</p>
+                            <p class="team-bio">Visionary leader with expertise in AI strategy, driving innovation and business growth across global markets.</p>
+                        </div>
+                    </div>
+
+                    <div class="team-card">
+                        <div class="team-image">
+                            <img src="images/about/bhagya.jpeg" alt="Bhagya Shaji - COO">
+                        </div>
+                        <div class="team-info">
+                            <h4>Bhagya Shaji</h4>
+                            <p class="team-role">Chief Operating Officer</p>
+                            <p class="team-bio">Operations expert ensuring seamless execution and delivering excellence in every project we undertake.</p>
+                        </div>
+                    </div>
+
+                    <div class="team-card">
+                        <div class="team-image">
+                            <img src="images/about/anandhu-s.jpg" alt="Anandhu S - Co-Founder">
+                        </div>
+                        <div class="team-info">
+                            <h4>Anandhu S</h4>
+                            <p class="team-role">Co-Founder & CTO</p>
+                            <p class="team-bio">Technical architect and innovation driver, leading our engineering team to build cutting-edge solutions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Showcase -->
+            <div class="products-section">
+                <h3 class="subsection-title">Our Products</h3>
+                <div class="products-grid">
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="images/about/nokujob-product.jpg" alt="NokuJob Platform">
+                            <span class="product-badge live">Live Now</span>
+                        </div>
+                        <div class="product-content">
+                            <h4>NokuJob</h4>
+                            <p class="product-tagline">AI-Powered Career Platform</p>
+                            <p class="product-description">Intelligent job matching using advanced ML algorithms. Connect talented professionals with their dream careers through smart recommendations and real-time insights.</p>
+                            <ul class="product-features">
+                                <li>Smart Job Matching</li>
+                                <li>Career Analytics</li>
+                                <li>Real-time Notifications</li>
+                            </ul>
+                            <a href="https://nokujob.com/" target="_blank" class="product-link">Visit NokuJob →</a>
+                        </div>
+                    </div>
+
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="images/about/medsense-product.jpg" alt="MedSense AI">
+                            <span class="product-badge upcoming">Q2 2025</span>
+                        </div>
+                        <div class="product-content">
+                            <h4>MedSense AI</h4>
+                            <p class="product-tagline">Healthcare Robotics Solution</p>
+                            <p class="product-description">Revolutionary predictive healthcare diagnostics powered by AI. Transforming patient care with intelligent monitoring and robotic assistance.</p>
+                            <ul class="product-features">
+                                <li>Predictive Diagnostics</li>
+                                <li>Patient Monitoring</li>
+                                <li>Robotic Assistance</li>
+                            </ul>
+                            <span class="product-link coming-soon">Coming Soon</span>
+                        </div>
+                    </div>
+
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="images/about/pulsetrack-product.jpg" alt="PulseTrack System">
+                            <span class="product-badge upcoming">Q3 2025</span>
+                        </div>
+                        <div class="product-content">
+                            <h4>PulseTrack</h4>
+                            <p class="product-tagline">Employee Tracking System</p>
+                            <p class="product-description">Comprehensive workforce management with real-time analytics. Empower your business with actionable insights and intelligent productivity tracking.</p>
+                            <ul class="product-features">
+                                <li>Real-time Analytics</li>
+                                <li>Productivity Insights</li>
+                                <li>Automated Reports</li>
+                            </ul>
+                            <span class="product-link coming-soon">Coming Soon</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="contact-section">
+                <h3 class="subsection-title">Get in Touch</h3>
+                <div class="contact-grid">
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <ion-icon name="location-outline"></ion-icon>
+                        </div>
+                        <div class="contact-details">
+                            <h5>Our Office</h5>
+                            <p>Thapasya Building, Smart Business Centre - 2<br>
+                            Infopark Phase 1, Kakkanad<br>
+                            Kochi, Kerala 682042, India</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <ion-icon name="mail-outline"></ion-icon>
+                        </div>
+                        <div class="contact-details">
+                            <h5>Email Us</h5>
+                            <p><a href="mailto:official@ajhumanai.com">official@ajhumanai.com</a><br>
+                            <a href="mailto:support@nokujob.com">support@nokujob.com</a></p>
+                        </div>
+                    </div>
+
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <ion-icon name="call-outline"></ion-icon>
+                        </div>
+                        <div class="contact-details">
+                            <h5>Call Us</h5>
+                            <p><a href="tel:+918075876201">+91 80758 76201</a><br>
+                            Mon - Fri, 9:00 AM - 6:00 PM IST</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer with Waves -->
+    <footer>
+        <div class="waves">
+            <div class="wave" id="wave1"></div>
+            <div class="wave" id="wave2"></div>
+            <div class="wave" id="wave3"></div>
+            <div class="wave" id="wave4"></div>
+        </div>
+        
+        <div class="footer-content">
+            <div class="footer-company">
+                <h3>AJ Human AI Private Limited</h3>
+                <p class="footer-tagline">Transforming Tomorrow with Intelligence</p>
+            </div>
+            
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4>Products</h4>
+                    <ul>
+                        <li><a href="https://nokujob.com/" target="_blank" rel="noopener noreferrer">NokuJob - Job Discovery Platform</a></li>
+                        <li><span class="coming-soon">MedSense AI (Q2 2025)</span></li>
+                        <li><span class="coming-soon">PulseTrack (Q3 2025)</span></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul class="footer-contact">
+                        <li><a href="mailto:official@ajhumanai.com">official@ajhumanai.com</a></li>
+                        <li><a href="mailto:support@nokujob.com">support@nokujob.com</a></li>
+                        <li><a href="tel:+918075876201">+91 80758 76201</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Location</h4>
+                    <address>
+                        Thapasya Building<br/>
+                        Smart Business Centre - 2<br/>
+                        Infopark Phase 1, Kakkanad<br/>
+                        Kochi, Kerala 682042<br/>
+                        India
+                    </address>
+                </div>
+            </div>
+        </div>
+        
+        <ul class="social_icon">
+            <li><a href="#" aria-label="Facebook"><ion-icon name="logo-facebook"></ion-icon></a></li>
+            <li><a href="#" aria-label="Twitter"><ion-icon name="logo-twitter"></ion-icon></a></li>
+            <li><a href="#" aria-label="LinkedIn"><ion-icon name="logo-linkedin"></ion-icon></a></li>
+            <li><a href="#" aria-label="Instagram"><ion-icon name="logo-instagram"></ion-icon></a></li>
+        </ul>
+        
+        <ul class="menu">
+            <li><a href="#home">Home</a></li>
+            <li><a href="https://nokujob.com/" target="_blank">NokuJob</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        
+        <p class="footer-copyright">&copy; 2025 AJ Human AI Private Limited | All Rights Reserved</p>
+    </footer>
+
+    <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+        }
+    }
+    </script>
+    <script src="js/fire-logo.js"></script>
+    <script src="js/tubes-cursor.js"></script>
+    <script src="js/keypad.js"></script>
+    <script src="js/slider.js"></script>
+    <script src="js/mosaic.js"></script>
+    
+    <!-- GSAP Libraries for Perspective Zoom - Core first, then plugins -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+    <script src="js/zoom-scroll.js"></script>
+    
+    <script src="js/creepy-button.js"></script>
+    
+    <!-- Video Section Script -->
+    <script>
+        document.querySelectorAll('.video-card').forEach(card => {
+            const video = card.querySelector('.video-player');
+            const playBtn = card.querySelector('.video-play-btn');
+            const overlay = card.querySelector('.video-overlay');
+            
+            function toggleVideo() {
+                if (video.paused) {
+                    // Pause all other videos
+                    document.querySelectorAll('.video-player').forEach(v => {
+                        if (v !== video) v.pause();
+                    });
+                    video.play();
+                    overlay.style.opacity = '0';
+                } else {
+                    video.pause();
+                    overlay.style.opacity = '1';
+                }
+            }
+            
+            playBtn.addEventListener('click', toggleVideo);
+            card.addEventListener('click', toggleVideo);
+        });
+    </script>
+</body>
+</html>

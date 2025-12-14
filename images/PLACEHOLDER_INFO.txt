@@ -1,0 +1,20 @@
+Team Member Images Required
+============================
+
+Please add these 3 team member photos to this folder:
+
+1. jibin-john.jpg - Founder
+2. bhagya-shaji.jpg - Chief Operating Officer (COO)
+3. anandhu-s.jpg - Co-Founder
+
+Recommended Specifications:
+- Format: JPG (preferred) or PNG
+- Size: 600x800 pixels
+- Aspect Ratio: 3:4 (portrait)
+- File Size: Under 500KB each
+- Quality: Professional headshots
+
+See TEAM_IMAGES_GUIDE.md in the root folder for detailed instructions.
+
+The carousel will still function without images, but will show broken image icons
+until you add your team photos.

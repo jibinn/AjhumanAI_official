@@ -1,0 +1,43 @@
+ZOOM IMAGES FOLDER
+==================
+
+Place your 12 company images here:
+
+Required files:
+- image-1.jpg
+- image-2.jpg
+- image-3.jpg
+- image-4.jpg
+- image-5.jpg
+- image-6.jpg
+- image-7.jpg
+- image-8.jpg
+- image-9.jpg
+- image-10.jpg
+- image-11.jpg
+- image-12.jpg
+
+Recommended size: 600x600px to 800x800px (square format)
+File format: JPG or PNG
+Max file size: 500KB per image
+
+See ZOOM_IMAGES_GUIDE.md in the root folder for detailed instructions.
+
+Image Theme Suggestions:
+- AI/ML technology visualizations
+- Robotics and automation equipment
+- Team collaboration photos
+- Office workspace
+- Product screenshots (NokuJob, MedSense, PulseTrack)
+- Data analytics dashboards
+- Innovation and technology concepts
+- Modern tech equipment
+- Smart solutions imagery
+- Digital transformation visuals
+- Neural network graphics
+- IoT devices
+
+Layer Distribution:
+Layer 3 (Most prominent): image-5, image-7, image-8, image-10
+Layer 2 (Middle depth): image-1, image-2, image-4, image-11
+Layer 1 (Background): image-3, image-6, image-9, image-12

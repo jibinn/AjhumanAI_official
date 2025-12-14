@@ -1,0 +1,30 @@
+ABOUT SECTION IMAGES FOLDER
+============================
+
+Place your 6 images here for the About section:
+
+LEADERSHIP TEAM (Portrait 3:4 ratio):
+1. jibin-john.jpg       - Jibin John (Founder & CEO)
+2. bhagya-shaji.jpg     - Bhagya Shaji (COO)
+3. anandhu-s.jpg        - Anandhu S (Co-Founder & CTO)
+
+Recommended: 600x800px, professional headshots
+
+PRODUCTS (Landscape 16:9 or 4:3 ratio):
+4. nokujob-product.jpg      - NokuJob Platform screenshot/mockup
+5. medsense-product.jpg     - MedSense AI product visual
+6. pulsetrack-product.jpg   - PulseTrack dashboard/interface
+
+Recommended: 800x600px, high-quality product images
+
+File format: JPG or PNG
+Max file size: 300-400KB per image
+
+See ABOUT_IMAGES_GUIDE.md in the root folder for detailed instructions.
+
+TIPS:
+- Use professional headshots for team members
+- Screenshots or mockups work great for products
+- Compress images before uploading (use TinyPNG.com)
+- Maintain consistent style across all images
+- Test on mobile to ensure images look good at smaller sizes

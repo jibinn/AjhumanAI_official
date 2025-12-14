@@ -1,0 +1,65 @@
+MOSAIC SLIDESHOW IMAGES
+========================
+
+Place 24 square images here for the mosaic slideshow animation.
+
+Required files (400x400px square):
+- mosaic-1.jpg
+- mosaic-2.jpg
+- mosaic-3.jpg
+- mosaic-4.jpg
+- mosaic-5.jpg
+- mosaic-6.jpg
+- mosaic-7.jpg
+- mosaic-8.jpg
+- mosaic-9.jpg
+- mosaic-10.jpg
+- mosaic-11.jpg
+- mosaic-12.jpg
+- mosaic-13.jpg
+- mosaic-14.jpg
+- mosaic-15.jpg
+- mosaic-16.jpg
+- mosaic-17.jpg
+- mosaic-18.jpg
+- mosaic-19.jpg
+- mosaic-20.jpg
+- mosaic-21.jpg
+- mosaic-22.jpg
+- mosaic-23.jpg
+- mosaic-24.jpg
+
+Image Specifications:
+- Format: JPG or PNG
+- Size: 400x400px (square)
+- Aspect ratio: 1:1
+- Max file size: 200KB per image
+- Total: 24 images
+
+Content Suggestions:
+- AI/Technology visuals
+- Robotics and automation
+- Team collaboration
+- Office workspace
+- Product screenshots
+- Data analytics
+- Innovation concepts
+- Tech equipment
+- Business meetings
+- Digital transformation
+- Code/programming
+- Smart solutions
+- Modern office
+- Product demos
+- Healthcare tech (MedSense)
+- Career platform (NokuJob)
+- Employee tracking (PulseTrack)
+- Company culture
+- Innovation lab
+- Tech conferences
+- Awards/achievements
+- Customer success stories
+- Industry partnerships
+- Global presence
+
+Animation: Images shuffle and fade in/out continuously in a 14-tile grid.
